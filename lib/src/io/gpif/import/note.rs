@@ -25,6 +25,7 @@ pub(crate) fn convert_note(
     let mut bend_middle: Option<f64> = None;
     let mut bend_origin_offset: Option<f64> = None;
     let mut bend_middle_offset1: Option<f64> = None;
+    let mut bend_middle_offset2: Option<f64> = None;
     let mut bend_dest_offset: Option<f64> = None;
 
     for prop in &g_note.properties.properties {
@@ -60,7 +61,7 @@ pub(crate) fn convert_note(
                 bend_middle_offset1 = prop.float;
             }
             "BendMiddleOffset2" => {
-                // GPIF provides middle_offset2, but it's not used in GP5's 3-point bend model
+                bend_middle_offset2 = prop.float;
             }
             "BendDestinationOffset" => {
                 bend_dest_offset = prop.float;
@@ -101,13 +102,14 @@ pub(crate) fn convert_note(
 
     // Bend (with optional middle value and offsets for improved accuracy)
     if let (Some(orig), Some(dest)) = (bend_origin, bend_dest) {
-        if orig != 0.0 || dest != 0.0 {
+        if orig != 0.0 || dest != 0.0 || bend_middle.is_some_and(|middle| middle != 0.0) {
             s_note.effect.bend = Some(build_bend_effect_full(
                 orig,
                 bend_middle,
                 dest,
                 bend_origin_offset,
                 bend_middle_offset1,
+                bend_middle_offset2,
                 bend_dest_offset,
             ));
         }
