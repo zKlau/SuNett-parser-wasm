@@ -119,6 +119,7 @@ impl SongMeasureOps for Song {
                 let mut m = Measure {
                     track_index: t,
                     header_index: h,
+                    time_signature: self.measure_headers[h].time_signature.clone(),
                     ..Default::default()
                 };
                 self.current_measure_number = Some(m.number);
@@ -147,7 +148,8 @@ impl SongMeasureOps for Song {
         //println!("read_measure()");
         let mut voice = Voice::default();
         self.current_voice_number = Some(1);
-        self.read_voice(data, seek, &mut voice, &mut measure.start, track_index)?;
+        let mut start = measure.start;
+        self.read_voice(data, seek, &mut voice, &mut start, track_index)?;
         self.current_voice_number = None;
         measure.voices.push(voice);
         /*
@@ -177,8 +179,8 @@ impl SongMeasureOps for Song {
         track_index: usize,
     ) -> GpResult<()> {
         //println!("read_measure_v5()");
-        let mut start = measure.start;
         for number in 0..MAX_VOICES {
+            let mut start = measure.start;
             self.current_voice_number = Some(number + 1);
             //println!("read_measure_v5() {:?}",self.current_voice_number);
             let mut voice = Voice::default();
