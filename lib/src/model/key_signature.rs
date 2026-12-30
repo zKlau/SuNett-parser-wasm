@@ -70,7 +70,7 @@ impl Duration {
     pub(crate) fn is_supported(&self) -> bool { SUPPORTED_TUPLETS.contains(&(self.tuplet_enters, self.tuplet_times))}
 
     pub(crate) fn convert_time(&self, time: u32) -> u32 {
-        let result = fraction::Fraction::new(time * self.tuplet_enters.to_u32().unwrap(), self.tuplet_times.to_u32().unwrap());
+        let result = fraction::Fraction::new(time * self.tuplet_times.to_u32().unwrap(), self.tuplet_enters.to_u32().unwrap());
         if *result.denom().unwrap() == 1 {(*result.numer().unwrap()).to_u32().unwrap()}
         else {result.trunc().to_u32().unwrap()}
     }
